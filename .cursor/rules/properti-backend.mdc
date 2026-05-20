@@ -1,0 +1,48 @@
+---
+description: Properti Go backend stack and conventions
+globs: backend/**
+alwaysApply: false
+---
+
+# Properti backend rules
+
+Stack: Go 1.22+, chi v5, Turso/libSQL, goose migrations, sqlc, bcrypt (cost 12), golang-jwt.
+
+## Structure
+
+- `db/migrations/` — goose SQL (do not edit applied migrations)
+- `db/queries/` — sqlc source
+- `db/generated/` — sqlc output (committed)
+- `internal/auth/`, `internal/handler/`, `internal/middleware/`
+
+## Migration naming (Rails-like + goose)
+
+Use a **numeric version prefix** so goose orders files correctly, then a **descriptive slug** (same spirit as Rails `db/migrate` names):
+
+- `YYYYMMDDHHMMSS_add_users_table.sql`
+- `YYYYMMDDHHMMSS_add_properties_table.sql`
+- `YYYYMMDDHHMMSS_add_index_some_column_to_users.sql`
+
+Each file uses `-- +goose Up` / `-- +goose Down`. Bump the timestamp for every new migration; never reuse a version.
+
+## Middleware order
+
+`Logger → Recoverer → CORS → JWTMiddleware → PropertyScopeMiddleware → handler`
+
+## IDs
+
+Use TEXT UUIDs (`github.com/google/uuid`) for all primary keys.
+
+## Local dev
+
+cwd **`backend/`** — [Makefile](../../backend/Makefile) loads `.env` next to it.
+
+- `make db.migrate` / `make db.prepare` — goose `turso "$(TURSO_URL)?authToken=$(TURSO_TOKEN)" up`; `make db.migrate.status` (`status`); `make db.rollback` (`down`)
+- `make generate` — sqlc
+- `make dev-backend` — air
+
+Repo root Makefile is stub-only (does not run migrations).
+
+## Out of scope unless asked
+
+R2 uploads, dashboard aggregation, Fly.io deploy, Resend email (log password reset to console for now).

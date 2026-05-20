@@ -1,0 +1,29 @@
+---
+description: Properti product invariants and DESIGN.md as source of truth
+alwaysApply: true
+---
+
+# Properti product rules
+
+Full spec: [DESIGN.md](../../DESIGN.md) — prefer it when resolving ambiguity.
+
+## Core model
+
+- **Property** is the root scope; users join via `property_members` (roles: `owner` | `member`).
+- **Assets** are property-scoped, not project-scoped (ROI, consumables, inventory).
+- **Tasks** always belong to a project; seed a default **General** project on property creation.
+- **Budget review** is project `status`, not a separate entity (`draft` → `in_review` → `approved` → `in_progress` → `complete`).
+- **Comments** on entities only — no property-level chat.
+- **Phases** are optional `task.phase` strings, not a separate table.
+
+## Status enums
+
+- Project: `draft | in_review | approved | in_progress | complete`
+- Task: `todo | in_progress | blocked | complete`
+- Quote: `pending | accepted | rejected`
+- Asset types: `power_tool | hand_tool | hardware | material | consumable | appliance | software | other`
+
+## Roles
+
+- `owner`: invite members, delete property, remove members.
+- `member`: full read/write on property data otherwise.

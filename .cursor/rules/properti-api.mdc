@@ -1,0 +1,29 @@
+---
+description: Properti HTTP API conventions
+globs: backend/**
+alwaysApply: false
+---
+
+# Properti API rules
+
+See [DESIGN.md](../../DESIGN.md) for full route list.
+
+## Routing
+
+- Auth (no version): `POST /auth/register`, `/auth/login`, `/auth/forgot-password`, `/auth/reset-password`
+- Versioned API: `/v1/*` — all require `Authorization: Bearer <jwt>`
+- `property_id` comes from JWT claims, not repeated on every route
+
+## JWT claims
+
+- Always: `user_id`
+- After property selected/created: `property_id`, `role` (`owner` | `member`)
+- HS256, 7-day expiry
+
+## Errors
+
+Return JSON `{ "error": "message" }` with appropriate HTTP status.
+
+## Property scoping
+
+All `/v1/*` data queries filter by `property_id` from JWT context. Return 400 if `property_id` missing when required.
